@@ -1,0 +1,4 @@
+interface:
+  display_name: "Super Jury"
+  short_description: "Ask Sol, Fable, and Opus for a verdict"
+  default_prompt: "Use $super-jury to get an independent three-model verdict on this problem."

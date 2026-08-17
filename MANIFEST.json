@@ -1,0 +1,146 @@
+{
+  "generated": "2026-08-17T18:17:35Z",
+  "generator": "scripts/sync.py",
+  "note": "Per-file provenance for everything praxis copies. Files not listed here are written by hand in this repository.",
+  "engines": [
+    {
+      "name": "setpoint",
+      "repo": "github.com/jeffdhooton/setpoint",
+      "local": "~/workspace/setpoint",
+      "head": "2a048036de7fc0095a6c8733f31d1883dd71cb23",
+      "on_default_branch": "no",
+      "default_branch": "main"
+    },
+    {
+      "name": "scry",
+      "repo": "github.com/jeffdhooton/scry",
+      "local": "~/workspace/context-stack/scry",
+      "head": "001ce1e5c3b17c4cb0e615500fea94fb44670c04",
+      "on_default_branch": "yes",
+      "default_branch": "main"
+    }
+  ],
+  "corpora": [
+    {
+      "name": "skills",
+      "root": "~/dotfiles/ai/skills/shared",
+      "note": "allowlisted orchestration skills from the private dotfiles repo"
+    },
+    {
+      "name": "retros",
+      "root": "~/workspace/setpoint/docs/retros",
+      "note": "post-run retrospectives from the setpoint repo"
+    }
+  ],
+  "allowlist": [
+    "fleet",
+    "room-worker",
+    "loop",
+    "kickoff",
+    "consensus",
+    "jury",
+    "super-jury"
+  ],
+  "withheld": [
+    {
+      "source": "~/dotfiles/ai/skills/shared/loop/references/spec-reference.md",
+      "reason": "worked examples are real specs against a private client project and name its repository path and its tracker ids"
+    },
+    {
+      "source": "~/dotfiles/ai/skills/shared/kickoff/references/how-i-prompt-fable.md",
+      "reason": "verbatim archive of a third party's article, and its source line carries the share key for that author's private document"
+    }
+  ],
+  "files": [
+    {
+      "path": "skills/fleet/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/fleet/SKILL.md",
+      "source_commit": "27fb034cd91039f7b1683dd2ef1e962337e82c44",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/room-worker/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/room-worker/SKILL.md",
+      "source_commit": "f07306af25a7381aa271be37177b3568a83a5f45",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/loop/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/loop/SKILL.md",
+      "source_commit": "38d3cb04e57c04edbea44dac9530be83ad24da57",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/kickoff/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/kickoff/SKILL.md",
+      "source_commit": "5f3168b3a57cf29d1937a0ad0f50ec9b9a366fd5",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/kickoff/references/template.md",
+      "source": "~/dotfiles/ai/skills/shared/kickoff/references/template.md",
+      "source_commit": "5f3168b3a57cf29d1937a0ad0f50ec9b9a366fd5",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/consensus/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/consensus/SKILL.md",
+      "source_commit": "5467f07e5ee7f9e28f4d08e25f9909a39d4cf2d0",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/jury/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/jury/SKILL.md",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/jury/scripts/jury.py",
+      "source": "~/dotfiles/ai/skills/shared/jury/scripts/jury.py",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/jury/tests/test_jury.py",
+      "source": "~/dotfiles/ai/skills/shared/jury/tests/test_jury.py",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/super-jury/SKILL.md",
+      "source": "~/dotfiles/ai/skills/shared/super-jury/SKILL.md",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/super-jury/agents/openai.yaml",
+      "source": "~/dotfiles/ai/skills/shared/super-jury/agents/openai.yaml",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/super-jury/scripts/super_jury.py",
+      "source": "~/dotfiles/ai/skills/shared/super-jury/scripts/super_jury.py",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "skills/super-jury/tests/test_super_jury.py",
+      "source": "~/dotfiles/ai/skills/shared/super-jury/tests/test_super_jury.py",
+      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "corpus": "skills"
+    },
+    {
+      "path": "retros/2026-08-13-first-fleets.md",
+      "source": "~/workspace/setpoint/docs/retros/2026-08-13-first-fleets.md",
+      "source_commit": "baf21d68690c2ba8bc05a7f686882cd67c9085aa",
+      "corpus": "retros"
+    },
+    {
+      "path": "retros/2026-08-14-second-fleets.md",
+      "source": "~/workspace/setpoint/docs/retros/2026-08-14-second-fleets.md",
+      "source_commit": "6ee678a9ccb32bd4dbc7ff438950e87a2edafb9c",
+      "corpus": "retros"
+    }
+  ]
+}
