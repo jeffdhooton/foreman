@@ -1,0 +1,54 @@
+# setpoint fleet campaign campaign.yaml
+#
+# UNRELEASED — the campaign layer is on an unmerged branch of setpoint. See
+# doctrine/03-campaigns.md, which carries the full caveat.
+
+# Names directories under ~/.setpoint/campaigns/ and ~/.setpoint/fleets/.
+# Rejected if it can traverse a path.
+name: scheduling
+
+# Must already be a git repository: members work in linked worktrees and the
+# campaign merges their branches. The campaign refuses to start if the tree
+# holds any untracked, unignored file — delivery does `git add -A` in each
+# worktree, so those files land on every member branch and `git merge` then
+# refuses to overwrite the identically-named file on the trunk.
+repo: ~/workspace/myapp
+
+# Two or more, or there is no cross-engine review: maker would be checker.
+engines: [claude, codex]
+
+# The markdown checklist that owns the campaign's scope. Lives in the repo;
+# the campaign commits its own updates to it after every wave.
+backlog: docs/specs/backlog.md
+
+# REQUIRED. Each member's broad gate, the baseline check before every wave,
+# and the post-merge detector. It runs inside the working tree, so a command
+# that leaves untracked build output behind will be refused at preflight —
+# add that output to .gitignore.
+checks: npm run check
+
+# REQUIRED. Guards each individual merge. Seconds, not minutes, so a wave pays
+# almost nothing for it. Red after a merge reverts that member to the captured
+# pre-merge SHA and turns it into a repair epic.
+typecheck: npx tsc --noEmit
+
+# The ONLY enforcement standing between parallel agents and shared contract
+# files. A member branch whose diff touches any of these is rejected, not
+# merged. An empty list is legal and silently disarms the guard — the campaign
+# says so out loud at start. Must be a list: a bare scalar used to iterate
+# character by character with no error, which is now a hard config error.
+frozen_paths:
+  - packages/shared/
+  - db/migrations/
+
+# Members per wave. Keep it small if budget matters: a partially-landed wave is
+# replanned WHOLE next time, including the epics that already merged.
+wave_size: 4
+
+# Hard cap on waves. Reaching it is a non-zero exit, not a success.
+max_waves: 3
+
+# Optional. Defaults to the repository's detected default branch — do not
+# assume `main`. Aiming a campaign at the wrong trunk cuts every worktree from
+# the wrong base.
+# base: develop
