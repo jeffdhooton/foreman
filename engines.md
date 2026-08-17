@@ -12,7 +12,7 @@ per-file in [`MANIFEST.json`](MANIFEST.json), which `scripts/sync.py` refreshes.
 
 | | |
 |---|---|
-| Pinned at | `2a04803` |
+| Pinned at | `a679e32` |
 | Branch read | the unmerged campaign branch |
 | Public trunk | `main` |
 
