@@ -1,0 +1,7 @@
+# The private half of the secret scan. Never commit this: a denylist of
+# client and project names is itself a disclosure of those names.
+scripts/denywords.local.txt
+
+__pycache__/
+*.py[cod]
+.DS_Store
