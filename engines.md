@@ -3,8 +3,9 @@
 praxis contains no engine code. It points at two public repositories and
 explains how they compose. Read the doctrine here; run the engines there.
 
-Commits below were read from the working copies on 2026-08-17 and are recorded
+Commits below were read from the working copies on 2026-08-18 and are recorded
 per-file in [`MANIFEST.json`](MANIFEST.json), which `scripts/sync.py` refreshes.
+The manifest is authoritative; this page is prose about it.
 
 ## setpoint — the loop, fleet and campaign engine
 
@@ -12,8 +13,8 @@ per-file in [`MANIFEST.json`](MANIFEST.json), which `scripts/sync.py` refreshes.
 
 | | |
 |---|---|
-| Pinned at | `a679e32` |
-| Branch read | the unmerged campaign branch |
+| Pinned at | `a395770` |
+| Branch read | `main` |
 | Public trunk | `main` |
 
 A closed-loop engine: given a spec file it runs
@@ -30,11 +31,13 @@ Layers, in the order the doctrine chapters cover them:
 |---|---|---|---|
 | Loop | `setpoint run <spec>` | [01](doctrine/01-the-loop.md) | shipped |
 | Fleet + rooms | `setpoint fleet plan` / `fleet run` | [02](doctrine/02-fleets.md) | shipped |
-| Campaign | `setpoint fleet campaign` | [03](doctrine/03-campaigns.md) | **unreleased** |
+| Campaign | `setpoint fleet campaign` | [03](doctrine/03-campaigns.md) | shipped |
+| Supervisor | `setpoint fleet supervise` | [03](doctrine/03-campaigns.md) | shipped, **unproven** |
 
-**The campaign pin is not on `main`.** It lives on an unmerged branch that was
-still failing its live smoke test when this repository was written. Chapter 03
-carries the caveat in full.
+**The campaign layer merged to `main` on 2026-08-17** after six live smoke
+runs, and was then run nine times against a real product build. Chapter 03
+covers both. The supervisor is shipped code that has never been exercised by a
+live failure; chapter 03 says so where it is described.
 
 Worth reading in the engine repo:
 

@@ -1,7 +1,7 @@
 # setpoint fleet campaign campaign.yaml
 #
-# UNRELEASED — the campaign layer is on an unmerged branch of setpoint. See
-# doctrine/03-campaigns.md, which carries the full caveat.
+# The campaign layer has shipped. See doctrine/03-campaigns.md, including
+# what the first real product build found after it shipped.
 
 # Names directories under ~/.setpoint/campaigns/ and ~/.setpoint/fleets/.
 # Rejected if it can traverse a path.
@@ -41,12 +41,24 @@ frozen_paths:
   - packages/shared/
   - db/migrations/
 
-# Members per wave. Keep it small if budget matters: a partially-landed wave is
-# replanned WHOLE next time, including the epics that already merged.
+# Backlog EPICS per wave — not members, and not concurrency. A wave whose
+# members partly merged now advances its epics rather than replanning the
+# whole batch; a rejected member rides its repair epic into the next wave.
 wave_size: 4
 
 # Hard cap on waves. Reaching it is a non-zero exit, not a success.
 max_waves: 3
+
+# Optional. Open (not-done) repair epics allowed before the campaign stops for
+# a human. Defaults to 2 * wave_size. Raise it for a long unattended run.
+repair_budget: 8
+
+# Optional. The ceiling on parallel tasks the planner may cut a wave's epics
+# into, and how many of those run at once. Defaults 12 and 8. Concurrency is
+# clamped DOWN to the task count, never up. What makes a wide wave safe is the
+# plan-time file-ownership check: two tasks may never claim the same path.
+max_tasks: 12
+concurrency: 8
 
 # Optional. Defaults to the repository's detected default branch — do not
 # assume `main`. Aiming a campaign at the wrong trunk cuts every worktree from

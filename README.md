@@ -53,11 +53,12 @@ non-negotiable, and which incident bought each one.
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         |
         v
-  ~~~~~~~~~~~~~~~ a campaign: waves, from a backlog ~~~~ UNRELEASED ~
+  ~~~~~~~~~~~~~~~ a campaign: waves, from a backlog ~~~~~~~~~~~~~~~~
   read backlog -> plan the ready epics -> run a wave -> merge, guarded
         ^                                                      |
         +--- a rejected branch becomes a repair epic at the ---+
              front of the backlog; the campaign keeps going
+             an epic is done when its work is on the TRUNK
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         |
         v
@@ -92,16 +93,17 @@ invisible, and the reason this repository exists.
 
 **The invariants own the hard edges.** Never merge from inside the loop. The
 survey outranks the tracker. A green gate is not a correct result. Never
-predict from a status string another layer remaps. Each is paired with the
-incident that produced it, because a rule without its incident is advice, and
-advice gets negotiated away at 3am.
+predict from a status string another layer remaps. Record what the tool said,
+not what you concluded it meant. Each is paired with the incident that produced
+it, because a rule without its incident is advice, and advice gets negotiated
+away at 3am.
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
 | [`doctrine/`](doctrine/) | six chapters: the loop, fleets, campaigns, memory, the review layer, and the invariants |
-| [`doctrine/invariants.md`](doctrine/invariants.md) | **start here.** 20 rules, each with the failure that bought it |
+| [`doctrine/invariants.md`](doctrine/invariants.md) | **start here.** 27 rules, each with the failure that bought it |
 | [`retros/`](retros/) | forensic accounts of real autonomous runs failing in ways invisible from their own output |
 | [`skills/`](skills/) | the seven orchestration skills, copied verbatim, allowlisted |
 | [`examples/`](examples/) | a campaign config, a backlog, an idea file |
@@ -116,10 +118,14 @@ advice gets negotiated away at 3am.
 its incident. This is the file a reader cannot reconstruct from the code, and
 the one worth arguing with.
 
-**[`retros/`](retros/)** — two retrospectives from real fleet runs. The second
+**[`retros/`](retros/)** — three retrospectives from real runs. The second
 opens: *"Nine of nine members were reported as failures. Every one of those
-reports was wrong or misleading."* That is the artifact to trade with anyone
-claiming a large unattended run, and the thing to ask for in return.
+reports was wrong or misleading."* The third is the first autonomous *product*
+build, where every merge conflict the system reported for a day was the
+operator's own commit-message linter, and a survey layer sat on top of that
+silent failure reporting 18 of 93 epics complete over two placeholder files.
+Those are the artifacts to trade with anyone claiming a large unattended run,
+and the thing to ask for in return.
 
 ## Provenance and safety
 

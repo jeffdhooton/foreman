@@ -1,5 +1,13 @@
 # Build report — milestone 1
 
+> **Superseded in part, 2026-08-18.** This is the record of how the repository
+> was first built and it is kept as written. Since it was filed: the campaign
+> layer merged to setpoint's `main` and was run against a real product build,
+> `doctrine/03-campaigns.md` gained a section on what that found, a third retro
+> was synced in, and `doctrine/invariants.md` grew from 20 rules to 27 (21–27
+> all from the product run, all verified from primary sources). The counts and
+> the "unreleased" language below are as of 2026-08-17.
+
 Date: 2026-08-17
 Built by: an agent, from `docs/superpowers/specs/2026-08-17-praxis-doctrine-repo-design.md`
 Repository: `~/workspace/praxis`, local git only. **No remote was created and

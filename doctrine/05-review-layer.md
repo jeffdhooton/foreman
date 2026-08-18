@@ -36,8 +36,8 @@ consequential to hand to a loop.
 
 ## The evidence
 
-One branch: the unmerged campaign branch in setpoint, adding the campaign layer.
-Six planned tasks, roughly 18 commits, about 146KB of diff. Every number below
+One branch: the campaign branch in setpoint, adding the campaign layer, since
+merged to `main`. Six planned tasks, roughly 18 commits, about 146KB of diff. Every number below
 comes from the SDD ledger at
 `setpoint/.superpowers/sdd/2026-08-17-fleet-campaign/progress.md` and the smoke
 reports beside it. Nothing here is estimated.
@@ -149,8 +149,25 @@ first round that is close"* — every run-2 defect addressed, two fixes scoped
 slightly too narrowly, each leaving a live hole.
 
 Test count across the whole arc: 380 → 473 (task work) → 497 (whole-branch
-fixes) → 506 → 536 → 558. The suite roughly doubled, and the suite was never
-the thing that found the Criticals.
+fixes) → 506 → 536 → 558, and on past 740 as the layer was extended. The suite
+roughly doubled and then doubled again, and the suite was never the thing that
+found the Criticals.
+
+### And then the product build saw what the smoke runs could not
+
+Runs 5 and 6 signed the branch off, it merged, and it was pointed at a real
+greenfield product forty minutes later. Nine campaign runs over eighteen hours
+found more than all six smoke runs together — including a defect in which
+**every "merge conflict" the campaign had ever reported was the operator's own
+`commit-msg` prose linter**, and a survey layer that sat on top of that silent
+failure reporting 18 of 93 epics complete over two placeholder files.
+
+The smoke harness could not have found either. It ran in `/tmp`, which the hook
+exempts; its engines were stubs that could not contradict a task brief; and its
+scratch backlog had three epics, not ninety-three. That is a sixth stage, and
+the chapter's own argument predicts it: **each stage's blind spot is the shape
+of the harness that makes it cheap.** See
+`retros/2026-08-18-first-autonomous-build.md`.
 
 ## What this argues
 
@@ -173,6 +190,12 @@ to look at the whole thing at once, and be told to look at the seams.
 whole-branch reviews and 506 tests could not see three Criticals that a live
 run found in minutes. Test seams that make a suite fast are the same seams that
 hide the composition. Run the real binary.
+
+**4b. A smoke run has a third limit, and it is the boundary of the harness.**
+Six live runs signed the branch off and the first real product build broke it
+in an hour, on a defect the harness was structurally unable to reproduce. Run
+the real binary *in the conditions it will actually meet* — someone's hooks,
+someone's paths, someone's scale.
 
 **5. Every layer has a false-negative rate, including this one.** Fixes
 introduced defects. Re-reviews of re-reviews found more. Three smoke runs did

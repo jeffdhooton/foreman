@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-17T19:20:57Z",
+  "generated": "2026-08-18T15:26:32Z",
   "generator": "scripts/sync.py",
   "note": "Per-file provenance for everything praxis copies. Files not listed here are written by hand in this repository.",
   "engines": [
@@ -7,8 +7,8 @@
       "name": "setpoint",
       "repo": "github.com/jeffdhooton/setpoint",
       "local": "~/workspace/setpoint",
-      "head": "a679e322003583d56fa317d0b06678f5eefc5f22",
-      "on_default_branch": "no",
+      "head": "a39577041719c81a025d51c22b3b3dca47591b31",
+      "on_default_branch": "yes",
       "default_branch": "main"
     },
     {
@@ -140,6 +140,12 @@
       "path": "retros/2026-08-14-second-fleets.md",
       "source": "~/workspace/setpoint/docs/retros/2026-08-14-second-fleets.md",
       "source_commit": "6ee678a9ccb32bd4dbc7ff438950e87a2edafb9c",
+      "corpus": "retros"
+    },
+    {
+      "path": "retros/2026-08-18-first-autonomous-build.md",
+      "source": "~/workspace/setpoint/docs/retros/2026-08-18-first-autonomous-build.md",
+      "source_commit": "a39577041719c81a025d51c22b3b3dca47591b31",
       "corpus": "retros"
     }
   ]

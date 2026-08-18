@@ -11,12 +11,14 @@ anything.
 | File | Feeds | Layer |
 |---|---|---|
 | `idea.md` | `setpoint fleet plan idea.md --repo <path> --engines claude,codex` | fleet |
-| `backlog.md` | `backlog:` in a campaign config | campaign (unreleased) |
-| `campaign.yaml` | `setpoint fleet campaign campaign.yaml` | campaign (unreleased) |
+| `backlog.md` | `backlog:` in a campaign config | campaign |
+| `campaign.yaml` | `setpoint fleet campaign campaign.yaml` | campaign |
 
 Read [`doctrine/02-fleets.md`](../doctrine/02-fleets.md) and
 [`doctrine/03-campaigns.md`](../doctrine/03-campaigns.md) alongside them. The
-campaign layer is **unreleased**; see the banner on that chapter.
+campaign layer has shipped; `campaign.yaml` here omits the three later
+settings — `repair_budget`, `max_tasks` and `concurrency` — which all have
+defaults, so the file is still valid. That chapter documents them.
 
 ## What each one is trying to get right
 

@@ -10,12 +10,17 @@ merge will find a reason.
 
 **How to read the citations.** `setpoint/…` paths are in the public setpoint
 repository. `retros/…` are copied into this repo. `ledger` refers to the SDD
-progress ledger for the campaign branch,
+progress ledger for the campaign work,
 `setpoint/.superpowers/sdd/2026-08-17-fleet-campaign/progress.md`, and `smoke`
-to the three live smoke-test reports in the same directory. Two invariants at
-the end are marked **operator-reported**: they are real incidents from sessions
-that left no artifact in either repository, so a reader cannot verify them here.
-They are flagged rather than dropped, and rather than dressed up as verified.
+to `smoke-test-report.md` in the same directory, which carries six live runs
+appended in order. Invariants 19 and 20 are marked **operator-reported**: they
+are real incidents from sessions that left no artifact in either repository, so
+a reader cannot verify them here. They are flagged rather than dropped, and
+rather than dressed up as verified.
+
+Invariants 21–27 come from the first time this system was pointed at a real
+product build rather than a feature. Their primary source is
+`retros/2026-08-18-first-autonomous-build.md`.
 
 ---
 
@@ -527,6 +532,282 @@ overhead next to a plan that is already written.
 
 ---
 
+## 21. Record what the tool said, not what you concluded it meant
+
+**Rule.** When a subprocess fails, capture its own bytes — stderr, stdout, and
+the state of the world at that instant — into the record a human or an agent
+will read afterward. An inference about the failure is not a substitute for it,
+however accurate the inference is.
+
+**Incident.** The single most expensive bug in the corpus. Every "merge
+conflict" a campaign reported — across five runs and a full day — was this
+machine's own `commit-msg` hook rejecting the generated message `campaign:
+merge <member>` for a lowercase subject line. `git merge` runs `commit-msg` on
+the merge commit it is about to write; it printed `Not committing merge`,
+exited non-zero, and left **a fully merged index with zero unmerged paths**.
+The merge always succeeded. Only the commit was refused.
+
+What the campaign wrote instead was its own reading of that: *"git refused the
+merge and left no unmerged paths behind, so no file can be named as the one
+that collided."* True, careful, and useless. **Four hypotheses were formed and
+falsified by experiment** — a staged backlog commit, a lost race for the index,
+the per-branch typecheck dirtying the tree, and merging in the live working
+tree rather than a dedicated worktree — before anybody saw the actual cause.
+
+It surfaced within an hour of a change that recorded git's own words. The very
+next rejection carried `Not committing merge`, which is a hook verdict and not
+a merge failure.
+
+**Enforced.** `setpoint/campaign/merge.py`: `_git_said` joins stderr then
+stdout at the moment of the failed attempt — *before* `--abort` or
+`_reestablish` touch anything — collapses whitespace and **head**-trims to 300
+characters, because git puts its reason on the first line and the file list
+after it. `_tree_state` captures plain `git status --porcelain` at the same
+instant (not `--untracked-files=no`: an untracked path can itself be what a
+merge refuses over). Both are appended through the existing sanitizer, so the
+backlog round trip of invariant 12 still holds, and both are only ever handed
+to a reason on the *final* failure — a refusal that clears on retry leaves no
+diagnostics behind, exactly as before.
+
+**The general form.** A diagnostic layer that paraphrases is a diagnostic layer
+that can only report failures its author already anticipated.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 1;
+> `merge-diagnostics-report.md` and `merge-root-cause-report.md` beside the
+> ledger; `setpoint/campaign/merge.py`.
+
+---
+
+## 22. A machine's generated commits must not be gated on a human prose linter
+
+**Rule.** Any commit a program composes — a merge, a bookkeeping commit, a
+delivery sweep — passes `--no-verify`. A prose standard applies to messages a
+person wrote. Machine bookkeeping is not authored prose, and a message hook is
+not a merge gate.
+
+**Incident.** The same one as invariant 21, seen from the other side. This is
+not a hypothetical exposure: `deliver()` and `runner._commit_backlog` **already
+passed `--no-verify`, for exactly this reason, with the reasoning in a comment
+next to each**. The merge did not. One commit shipped the message-hook fix
+everywhere except the single place that mattered, and the gap cost a day and
+nine campaign relaunches.
+
+**Enforced.** `git merge --no-verify --no-ff -m …` in
+`setpoint/campaign/merge.py`; `git commit --no-verify` in
+`runner._commit_backlog` and `setpoint/deliver.py`. Nothing else is bypassed —
+preflight, the repo lock, the tree lock, the base move and restore, frozen
+paths, the sequential per-branch typecheck-and-revert and the retry policy all
+still run. `tests/test_campaign_merge.py` reproduces the failure in a real repo
+with a repo-local `core.hooksPath` lint hook and delivered branches in real
+linked worktrees; a **companion test asserts the unbypassed merge still
+fails**, so the fix cannot be silently dropped by someone tidying the flag away.
+
+Requires git 2.36 or newer (`git merge --no-verify`, May 2022).
+
+**The general form.** Every hook, linter and policy gate on a developer machine
+is a component of the environment your unattended tool runs in. It will meet
+all of them, at 3am, on somebody else's configuration.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 1;
+> `merge-root-cause-report.md`; `setpoint/campaign/merge.py`,
+> `setpoint/deliver.py`.
+
+---
+
+## 23. An accounting layer that can report success while nothing landed is worse than no accounting
+
+**Rule.** Completion is judged against the trunk, and the judge asks version
+control rather than a model, a file, or a survey of the working directory.
+
+**Incident.** While invariant 21's bug was refusing every merge, the next
+wave's survey read the repository, found the work sitting on the unmerged
+`loop/*` branches, and reported those epics as built. `NothingLeftToBuild`
+fired. Four of the nine campaign status files carry `note: nothing left to
+build` on waves that merged nothing at all. At the peak the campaign reported
+**18 of 93 epics complete while the web application held two placeholder
+files**.
+
+The two failures were individually survivable and jointly catastrophic. A
+silent failure is bad; a confident success report stacked on top of one is
+worse than either, because it removes the only signal that would have brought
+someone to look.
+
+**Enforced.** Three changes, all making the trunk the arbiter:
+
+- `survey()` takes `base`, and the prompt says only what is on that branch
+  counts — code on another branch, in another worktree, in a stash or in an
+  open PR has not landed and belongs under "Partially built", with the branch
+  named.
+- `campaign.merge.work_off_trunk(repo, base)` lists `loop/*` branches `base`
+  does not contain. Git is asked, and does not have to be believed.
+- `NothingLeftToBuild` is gated on that answer: work off the trunk keeps the
+  epics open, records the wave as no progress, and two such waves stop the
+  campaign. The note names the branches and never a member — those branches
+  already carry repair epics from the wave whose merge failed, and naming their
+  members again would report one failure twice.
+
+**Relation to invariant 6.** That one says a reported failure is not evidence
+that nothing was built. This is its mirror, and the more dangerous half: a
+reported success is not evidence that anything shipped.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 2;
+> `merge-root-cause-report.md`; `setpoint/survey.py`,
+> `setpoint/campaign/merge.py`, `setpoint/campaign/runner.py`.
+
+---
+
+## 24. An experiment that succeeds may be a false negative — check the exemptions first
+
+**Rule.** Before accepting "it works when I do it by hand" as evidence,
+enumerate everything that differs between your hand and the tool's: the
+message, the path, the flags, the environment. A guard with exemptions will
+happily exempt your test and tell you the guard is not the problem.
+
+**Incident.** Two separate by-hand merges succeeded during the diagnosis of
+invariant 21, and **both were false negatives, for two different reasons,
+neither of which was the reason anyone believed at the time**:
+
+- A human merge uses git's default subject, `Merge branch 'loop/…'`. The hook
+  exempts any subject beginning with `Merge `.
+- Every by-hand reproduction ran in a throwaway worktree under `/tmp`. The hook
+  also exempts repositories whose toplevel is under `/tmp`, `/private/tmp` or
+  `/var/folders` — an exemption written so that test suites committing in
+  `mkdtemp` repos are not gated on prose style.
+
+The second one did real damage. "It merges fine in a detached worktree" was the
+strongest-looking clue available and it pointed at the location of the merge,
+which was the wrong variable entirely. It very nearly bought a refactor moving
+merges out of the repository's own tree — which would have added a
+base-branch-move problem in exchange for nothing. The hypothesis was only
+killed by running the same merge in a detached worktree *outside* `/tmp`, where
+it fails exactly as it fails in the main tree.
+
+**Enforced.** Nothing mechanical; this one is procedural. A reproduction must
+run in the tool's own conditions — its message, its path, its flags — or it is
+not a reproduction. The eventual test does exactly that: a real repository with
+a repo-local `core.hooksPath`, in a directory the exemptions do not cover.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 1;
+> `merge-root-cause-report.md` ("Why this looked like six different
+> mysteries").
+
+---
+
+## 25. Enforce a constraint where the decision is made, not where the damage lands
+
+**Rule.** A rule the planner is never told is a rule enforced after the cost has
+already been paid — one full member run per violation, minimum.
+
+**Incident, two halves. The first is fixed; the second is not.**
+
+- **Two tasks planned onto one file.** Nothing at plan time stopped two members
+  claiming `packages/shared/src/index.ts` and a vitest config, so a wave
+  rejected all six of its members with merge conflicts and the campaign stopped
+  on `no progress`. Parallel members work in separate worktrees and merge one
+  after another, so a shared file is not a risk, it is a certainty.
+- **Frozen paths are never given to the planner.** `frozen_paths` reaches
+  `merge_wave` and the campaign's own start line, but never reaches
+  `decompose`. So the planner keeps inventing epics whose entire content is
+  editing a frozen control file, a member runs to completion building one, and
+  the merge step rejects it afterwards — twice in one campaign
+  (`touched frozen path(s): docs/specs/backlog.md`, then
+  `touched frozen path(s): campaign.yaml, docs/specs/backlog.md`). The guard is
+  behaving exactly as designed. It is being asked to do a job the plan should
+  have made unnecessary.
+
+**Enforced, partially.** `setpoint/decompose.py` asks every task for the files
+it will create or modify and `_validate` rejects a plan claiming a path twice —
+normalized, casefolded (macOS is case-insensitive), catching containment as
+well as equality — with the barrel case given its correct answer: one task owns
+that file and writes all of its lines up front. Once waves widened to twelve
+tasks, a plan where *some* tasks declare files and others stay silent is
+rejected too, because an undeclared task is an unbounded claim that cannot be
+checked against anybody. **The frozen-path half remains open.**
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, items 5 and 9;
+> `run-to-completion-report.md`, `wider-waves-report.md`;
+> `setpoint/decompose.py`.
+
+---
+
+## 26. A reviewer's findings must outlive the wave that produced them
+
+**Rule.** Work whose own gate passed but whose review found problems gets
+merged, and the findings become tracked work. Discarding the branch discards
+the review, and the review was the expensive part.
+
+**Incident.** `changes-requested` is not in `FLEET_OK`, so the campaign's
+mergeable filter excluded it and those branches never reached the merge step at
+all. **Four consecutive runs against a real repository merged nothing.** Every
+member had passed its gate and delivered `loop/<member>`; every one was then
+correctly failed by its cross-engine reviewer; the wave ended, the findings
+evaporated with the room, and the next wave replanned the same work from
+scratch.
+
+The reviews were right, and specific. From one run: an unkeyed FNV cursor
+checksum a client could forge, a `daysOnSite` comparison returning `0` instead
+of raising on a reversed same-day timestamp, a `newIdAt` that silently disarmed
+the clock-regression guard `newId` depends on, and a money allocator that could
+lose a total. Every one of those passed its member's own test gate. The
+campaign's only response to being told so was to throw the branch away.
+
+**Enforced.** `campaign_mergeable()` is
+`(frozenset(FLEET_OK) | {changes_requested_status()}) - {CAPPED}` — **at the
+campaign layer only**. `setpoint/fleet.py` and `FLEET_OK` are untouched, so a
+plain `fleet run` still treats unresolved findings as needing a human. Every
+merged-with-findings member gets a repair epic that *points at* its report and
+the room transcript and never quotes the findings, because reviewer prose
+containing the substring `depends:` made a backlog unparseable once already
+(invariant 12). `status.md` and stdout both annotate the merge, through one
+shared sentence constant.
+
+**What this deliberately does not do.** It does not weaken the merge. A
+changes-requested branch is still refused for a frozen path, a conflict, or a
+red typecheck, and a typecheck failure still resets the trunk to the pre-merge
+SHA.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 4;
+> `merge-on-findings-report.md`; `setpoint/campaign/merge.py`.
+
+---
+
+## 27. A repair brief is a claim about the past; re-check it against the trunk
+
+**Rule.** An epic phrased as work can be evaluated by a survey — does this
+exist yet? An epic phrased as a *failure* cannot. Something else has to ask
+whether its cause is still true before a wave is spent on it.
+
+**Incident.** After invariant 21's bug was fixed and the stranded branches were
+merged by hand, **twelve repair epics in one backlog still described merges
+that had failed for a cause that no longer existed**. Left alone, each would
+have become a brief instructing an agent to repair a merge that would now
+simply work — and `prepend_repair` also blocks the original epic behind its
+repair, so they would have held real work back while doing it.
+
+**Enforced.** `setpoint/campaign/premise.py`: a repair epic naming a delivered
+branch is withdrawn when `base` already contains that branch — `git branch
+--merged <base>`, one call per wave — because the failure it describes cannot
+recur for work that has landed. The check only ever *removes* scope, and an
+epic wrongly withdrawn is silently dropped work, so the boundary is drawn at
+what the repository can prove and everything else is deliberately kept:
+
+- **review findings** live in a room task thread, not in git; the branch
+  landing says nothing about whether they were addressed.
+- **frozen-path rejections** are claims about a member's diff; landing the
+  branch does not redo the change without those files.
+- **a branch that no longer exists** is ambiguous by construction — merged and
+  deleted, or lost — and the repair epic is the only surviving record of the
+  second case.
+- **a reason naming no branch** cannot be checked without guessing.
+
+An epic carrying several reasons is withdrawn only when *every* one of them is
+decidably false.
+
+> Source: `retros/2026-08-18-first-autonomous-build.md`, item 10;
+> `setpoint/campaign/premise.py`, `setpoint/campaign/backlog.py`.
+
+---
+
 ## The shape they share
 
 Read together, most of these are one failure wearing different clothes: **a
@@ -535,7 +816,13 @@ report that does not match reality, in a system nobody is watching.**
 A gate the worker cannot read. A status another layer rewrites. A "$0.00" that
 was never measured. A merge that says "conflict" when it means "your own tool
 dirtied the tree". A "backlog empty" that means "nothing was ever ready to
-run". Nine failure reports over eleven thousand lines of working code.
+run". Nine failure reports over eleven thousand lines of working code. A
+"merge conflict" that was a prose linter, for a day, on every branch — and,
+stacked on top of it, "18 of 93 epics complete" over two placeholder files.
+
+Invariants 21 to 24 are the same failure again with the diagnosis included:
+the record said what the tool *meant* rather than what it *said*, so the wrong
+report could not be corrected by reading it, only by rebuilding the record.
 
 Autonomy multiplies the cost of a wrong report, because the report is the only
 thing left. Every invariant above is, in the end, a rule about keeping the

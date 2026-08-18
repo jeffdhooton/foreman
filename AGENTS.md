@@ -17,16 +17,17 @@ live in.
 1. **[`README.md`](README.md)** — the flow in one page. Five minutes. Do not
    skip it; the rest assumes the shape it draws.
 2. **[`doctrine/invariants.md`](doctrine/invariants.md)** — the highest-value
-   file. 20 rules, each paired with the incident that produced it. If you only
+   file. 27 rules, each paired with the incident that produced it. If you only
    read one file, read this one. If you are about to *act* on any part of this
    system, read it first and completely.
-3. **[`retros/`](retros/)** — two retrospectives from real runs, in date order.
-   These are the primary evidence behind most of the invariants.
+3. **[`retros/`](retros/)** — three retrospectives from real runs, in date
+   order. These are the primary evidence behind most of the invariants.
 4. **[`doctrine/01-the-loop.md`](doctrine/01-the-loop.md)** →
    **[`02-fleets.md`](doctrine/02-fleets.md)** →
    **[`03-campaigns.md`](doctrine/03-campaigns.md)** — the execution layers,
-   innermost first. Each builds on the last. Chapter 03 is **unreleased**;
-   its banner says so.
+   innermost first. Each builds on the last. Chapter 03 has shipped and has
+   since been run against a real product; read its final sections, which are
+   the newest and least settled material in the repository.
 5. **[`doctrine/04-memory.md`](doctrine/04-memory.md)** — the daemon under all
    of it.
 6. **[`doctrine/05-review-layer.md`](doctrine/05-review-layer.md)** — the
@@ -39,7 +40,7 @@ live in.
 
 | Question | Go to |
 |---|---|
-| "why won't it merge?" | `doctrine/invariants.md` §1 |
+| "why won't it merge?" | `doctrine/invariants.md` §1; if a campaign says "merge conflict" with no files named, §21 and §22 |
 | "what does status X mean?" | `doctrine/02-fleets.md`, statuses table; then invariants §5–7 |
 | "how do I run a fleet?" | `skills/fleet/SKILL.md` |
 | "I am a worker in a room, what do I do?" | `skills/room-worker/SKILL.md` |

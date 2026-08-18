@@ -49,6 +49,41 @@ The invariant it produced is the sharpest sentence in either document:
 > A gate the worker cannot read is not a gate, it is a trap. **A gate must be
 > satisfiable by an agent that has read only the goal.**
 
+## 2026-08-18 — the first autonomous product build
+
+The first time the system was asked to build a *product* rather than a feature:
+nine campaign runs over about eighteen hours against a repository that had
+existed for forty minutes.
+
+Two findings dominate it, and they compound.
+
+> **Everything the campaign ever called a "merge conflict" was this
+> repository's own `commit-msg` hook refusing a lowercase subject line.**
+
+`git merge` runs `commit-msg` on the merge commit it is about to write, so git
+left a fully merged index with zero unmerged paths, identically, on every
+branch and every retry. Four hypotheses were falsified by experiment before the
+cause surfaced, and it surfaced only after the campaign was changed to record
+git's own stderr rather than its own inference about it. Two "it merges fine by
+hand" experiments were false negatives for two *different* reasons, both of
+them exemptions in the hook.
+
+Meanwhile the survey was marking epics done because the work existed — on the
+branches that had just failed to merge. The campaign reported **18 of 93 epics
+complete while the web application held two placeholder files**. A false-success
+accounting layer sitting on a silent failure is the most dangerous shape in the
+system, because it removes the signal that would have brought someone to look.
+
+The retro also carries the defect arithmetic for the whole campaign effort
+(17 plan-mandated Importants across six per-task reviews, 2 Criticals from the
+whole-branch review, then three more Criticals from the first live smoke run
+that 506 passing tests had missed), what the cross-engine reviews genuinely
+caught — including a cross-tenant SQL injection reproduced with a working
+exploit string — and an honest account of how much of the loop was still a
+human at roughly one wrong hypothesis per 45 minutes.
+
+Invariants 21 through 27 come from this run.
+
 ## Why these are worth reading even if you never run setpoint
 
 Almost nothing in either retro is specific to this engine. They are about
