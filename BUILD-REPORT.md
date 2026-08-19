@@ -1,12 +1,25 @@
 # Build report — milestone 1
 
-> **Superseded in part, 2026-08-18.** This is the record of how the repository
-> was first built and it is kept as written. Since it was filed: the campaign
-> layer merged to setpoint's `main` and was run against a real product build,
-> `doctrine/03-campaigns.md` gained a section on what that found, a third retro
-> was synced in, and `doctrine/invariants.md` grew from 20 rules to 27 (21–27
-> all from the product run, all verified from primary sources). The counts and
-> the "unreleased" language below are as of 2026-08-17.
+> **Superseded in part, twice.** This is the record of how the repository was
+> first built and it is kept as written; the counts and the "unreleased"
+> language below are as of 2026-08-17.
+>
+> **2026-08-18.** The campaign layer merged to setpoint's `main` and was run
+> against a real product build, `doctrine/03-campaigns.md` gained a section on
+> what that found, a third retro was synced in, and `doctrine/invariants.md`
+> grew from 20 rules to 27 (21–27 all from the product run, all verified from
+> primary sources).
+>
+> **2026-08-19.** The campaign ran 14 hours 40 minutes unattended. Chapter 03
+> gained a second post-hoc section, several of its earlier claims were
+> corrected in place rather than appended to, a fourth retro was synced in, and
+> the invariants grew from 27 to 32 (28–31 verified from primary sources, 32
+> operator-reported). Two judgement calls below were also reversed on purpose:
+> the skills are no longer copied with their author's first name in them (see
+> `skills/README.md` for why that is a correctness fix rather than only a
+> redaction), and **the repository is being prepared for a public remote**, so
+> "shared by invitation" no longer describes it. The publication rules now live
+> in `AGENTS.md`.
 
 Date: 2026-08-17
 Built by: an agent, from `docs/superpowers/specs/2026-08-17-praxis-doctrine-repo-design.md`
