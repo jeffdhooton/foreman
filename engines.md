@@ -1,6 +1,6 @@
 # Engines
 
-praxis contains no engine code. It points at two public repositories and
+foreman contains no engine code. It points at two public repositories and
 explains how they compose. Read the doctrine here; run the engines there.
 
 Commits below were read from the working copies on 2026-08-19 and are recorded
@@ -90,7 +90,7 @@ Worth reading in the engine repo:
 
 ## What is not in either repository
 
-The connective tissue, which is what praxis is:
+The connective tissue, which is what foreman is:
 
 - the operating skills, which live in a private dotfiles repository — seven of
   them are allowlisted and copied into [`skills/`](skills/) here, and that

@@ -4,7 +4,7 @@ Navigation for an agent reading this repository cold.
 
 ## What this repository is and is not
 
-praxis is **documentation about how a build system is operated**. It contains
+foreman is **documentation about how a build system is operated**. It contains
 no runnable engine. Nothing here is imported by anything; there is no build, no
 test suite, and no service to start.
 

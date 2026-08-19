@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Refresh praxis's copied files from their private sources.
+"""Refresh foreman's copied files from their private sources.
 
-praxis is downstream only. Nothing here is edited in place: the skills live in
+foreman is downstream only. Nothing here is edited in place: the skills live in
 a private dotfiles repository, the retros live in the setpoint repository, and
 this script copies them in one direction with three guarantees the plain copy
 does not give you.
@@ -404,7 +404,7 @@ def sync(check_only: bool, denywords_path: str | None) -> int:
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "generator": "scripts/sync.py",
             "note": (
-                "Per-file provenance for everything praxis copies. Files not "
+                "Per-file provenance for everything foreman copies. Files not "
                 "listed here are written by hand in this repository."
             ),
             "engines": engine_pins(),

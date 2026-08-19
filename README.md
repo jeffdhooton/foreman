@@ -1,4 +1,4 @@
-# praxis
+# foreman
 
 **How the autonomous build flow actually works — the doctrine, not the code.**
 
@@ -20,7 +20,7 @@ Nothing here is a product, a pitch, or an invitation to install anything. It is
 a set of rules with the incidents that bought them, published so the incidents
 do not have to be bought twice.
 
-praxis is not a copy of the engines and nobody is expected to run it. It is an
+foreman is not a copy of the engines and nobody is expected to run it. It is an
 extraction of the connective tissue: what composes with what, which rules are
 non-negotiable, and which incident bought each one.
 

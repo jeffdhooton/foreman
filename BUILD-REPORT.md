@@ -23,7 +23,7 @@
 
 Date: 2026-08-17
 Built by: an agent, from `docs/superpowers/specs/2026-08-17-praxis-doctrine-repo-design.md`
-Repository: `~/workspace/praxis`, local git only. **No remote was created and
+Repository: `~/workspace/foreman`, local git only. **No remote was created and
 nothing was pushed** — publishing is the owner's decision.
 
 ## What was built

@@ -1,7 +1,7 @@
 {
   "generated": "2026-08-19T16:44:34Z",
   "generator": "scripts/sync.py",
-  "note": "Per-file provenance for everything praxis copies. Files not listed here are written by hand in this repository.",
+  "note": "Per-file provenance for everything foreman copies. Files not listed here are written by hand in this repository.",
   "engines": [
     {
       "name": "setpoint",
