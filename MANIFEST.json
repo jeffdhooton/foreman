@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-18T15:26:32Z",
+  "generated": "2026-08-19T16:44:34Z",
   "generator": "scripts/sync.py",
   "note": "Per-file provenance for everything praxis copies. Files not listed here are written by hand in this repository.",
   "engines": [
@@ -7,7 +7,7 @@
       "name": "setpoint",
       "repo": "github.com/jeffdhooton/setpoint",
       "local": "~/workspace/setpoint",
-      "head": "a39577041719c81a025d51c22b3b3dca47591b31",
+      "head": "b6e9de3b86be2d41b035dde782c7b515698aa70f",
       "on_default_branch": "yes",
       "default_branch": "main"
     },
@@ -55,7 +55,7 @@
     {
       "path": "skills/fleet/SKILL.md",
       "source": "~/dotfiles/ai/skills/shared/fleet/SKILL.md",
-      "source_commit": "27fb034cd91039f7b1683dd2ef1e962337e82c44",
+      "source_commit": "0db0df411618298b456dacb7eec81571f7795f4a",
       "corpus": "skills"
     },
     {
@@ -91,7 +91,7 @@
     {
       "path": "skills/jury/SKILL.md",
       "source": "~/dotfiles/ai/skills/shared/jury/SKILL.md",
-      "source_commit": "dde3c4584e578fb709a774156b89ea0109ac580c",
+      "source_commit": "0db0df411618298b456dacb7eec81571f7795f4a",
       "corpus": "skills"
     },
     {
@@ -145,7 +145,13 @@
     {
       "path": "retros/2026-08-18-first-autonomous-build.md",
       "source": "~/workspace/setpoint/docs/retros/2026-08-18-first-autonomous-build.md",
-      "source_commit": "a39577041719c81a025d51c22b3b3dca47591b31",
+      "source_commit": "b6e9de3b86be2d41b035dde782c7b515698aa70f",
+      "corpus": "retros"
+    },
+    {
+      "path": "retros/2026-08-19-fourteen-hours-unattended.md",
+      "source": "~/workspace/setpoint/docs/retros/2026-08-19-fourteen-hours-unattended.md",
+      "source_commit": "8639151f7408b463aa29865dab2f4947f44af65d",
       "corpus": "retros"
     }
   ]

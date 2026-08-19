@@ -84,6 +84,45 @@ human at roughly one wrong hypothesis per 45 minutes.
 
 Invariants 21 through 27 come from this run.
 
+## 2026-08-19 — fourteen hours unattended
+
+The first stretch with nobody watching: **14 hours 40 minutes**, ten waves,
+twelve members each, 206 commits on a trunk that stayed green. The previous
+longest unattended stretch was 2 hours 56 minutes.
+
+The number is the least interesting part of it. Read the epics-closed column
+instead:
+
+```
+12, 12, 0, 0, 12, 0, 0, 12, 0, 0
+```
+
+Every one of those waves merged real work and produced a locally reasonable
+report. **The failure only exists in the column**, and nothing printed the
+column until a convergence report was added for an unrelated reason.
+
+Three things make this retro worth the read beyond the mechanics.
+
+**The first diagnosis was wrong.** Zero-close waves were blamed on capped
+members — the loud, visible signal that appears all over those waves. Capping
+does not correlate with them at all. The exact correlation, nine waves out of
+nine, is "one member came back with a status the merge step never sees",
+printed as a single line in a generic bucket.
+
+**A cheap gate on the merge path let a red trunk feed itself.** Branches were
+admitted by `typecheck` while members were judged by `checks`, so a branch that
+compiled and broke tests landed; the wave then filed one repair epic, and every
+member of the next six waves was cut from a trunk they could not satisfy. The
+fix is the doctrine worth taking away: validate with the gate you judge by, and
+batch the validation so the stronger gate is the affordable one.
+
+**A rejected option is recorded with its measurement.** *Rebase and retry* was
+proposed for five branches that conflicted on one append-only registry file,
+and was measured: `git rebase` conflicts identically on the same hunk and would
+have rescued none of them. It was declined, and the declining is in the record.
+
+Invariants 28 through 32 come from this run.
+
 ## Why these are worth reading even if you never run setpoint
 
 Almost nothing in either retro is specific to this engine. They are about

@@ -52,14 +52,20 @@ having the scan.
 
 ## Notes for a reader
 
-- The skills address their author by name and reference his machine paths
-  (`~/workspace/setpoint`, `~/dotfiles/ai/prompts/`). They are copied verbatim
-  rather than genericized, because a rewritten skill is no longer evidence of
-  what is actually run. Read the paths as "wherever you keep this".
+- **These are still verbatim copies, but the upstream sources changed once for
+  this repository's sake.** `fleet` addressed its author by first name nine
+  times and `jury` addressed a different person three times — the latter left
+  over from the upstream skill `jury` was adapted from. Both now say "the user".
+  The edit was made **upstream and synced**, never here, so the copies remain
+  exactly what is installed and running; the reasoning is that a procedure
+  naming one person reads as that person's note to self rather than as
+  something another operator or another agent can pick up. Nothing else about
+  either skill was touched, and no other allowlisted skill named anybody.
+- They still reference their author's machine paths (`~/workspace/setpoint`,
+  `~/dotfiles/ai/prompts/`), and those are kept: a rewritten path is no longer
+  evidence of what is actually run. Read them as "wherever you keep this".
 - `jury` and `super-jury` overlap heavily; `jury` is the newer one and adds the
   effort levels. `super-jury` is retained because it is still installed and
   because its Codex auth handling differs (a one-read FIFO, where `jury` uses a
   `0600` file — the FIFO broke when Codex opened the auth file twice, which is
   documented in `jury`'s own source comment).
-- The `jury` skill's description names a different user; it was adapted from an
-  upstream skill and the frontmatter was not rewritten.

@@ -8,7 +8,7 @@ The fleet campaign driver was specified, built, reviewed, hardened over six
 live smoke runs, merged to `main` at 16:02, and pointed at a real greenfield
 product forty minutes later. It ran **nine times** between 2026-08-17 16:16
 and 2026-08-18 10:13 against `<product>`, a parity clone of a commercial
-dumpster-rental SaaS scaffolded at 15:54 the same afternoon.
+vertical SaaS scaffolded at 15:54 the same afternoon.
 
 This is the first time the system has been asked to build a *product* rather
 than a feature, and it is the first retro where the engine and the work it

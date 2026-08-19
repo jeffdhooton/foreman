@@ -1,6 +1,6 @@
 ---
 name: jury
-description: Use when David says "/jury", "jury this", "ask the jury", "what do the three models think", "get a multi-model opinion", "poll the models", or asks for independent second opinions from Opus, Fable, and GPT-5.6 Sol on a hard decision, disputed answer, architecture choice, tradeoff, or judgment call.
+description: Use when the user says "/jury", "jury this", "ask the jury", "what do the three models think", "get a multi-model opinion", "poll the models", or asks for independent second opinions from Opus, Fable, and GPT-5.6 Sol on a hard decision, disputed answer, architecture choice, tradeoff, or judgment call.
 ---
 
 # Jury
@@ -28,7 +28,7 @@ If the leading word is not one of those five levels, treat the whole argument as
 ## Run it
 
 1. Turn the request into one self-contained problem statement. Jurors cannot see the workspace, the conversation, or each other — paste in every constraint, decision, and code or document excerpt they need.
-2. Strip secrets, credentials, keys, `.env` values, and unrelated personal data. If redacting would gut the question, ask David for a redacted version instead.
+2. Strip secrets, credentials, keys, `.env` values, and unrelated personal data. If redacting would gut the question, ask the user for a redacted version instead.
 3. Write the problem to a file and pass it by path. Never interpolate the question into the shell command.
 
 ```bash
@@ -54,7 +54,7 @@ If `complete` is `false`, do not present it as a jury verdict. Name the judge an
 - **Confidence** — your calibrated read, not an average of their numbers.
 - **Judge notes** — one line each for Sol, Fable, Opus.
 
-Separate fact from model judgment. Agreement among three models is evidence, not proof, and the call remains David's.
+Separate fact from model judgment. Agreement among three models is evidence, not proof, and the call remains the user's.
 
 ## Isolation
 
