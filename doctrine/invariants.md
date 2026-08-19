@@ -22,6 +22,17 @@ Invariants 21–27 come from the first time this system was pointed at a real
 product build rather than a feature. Their primary source is
 `retros/2026-08-18-first-autonomous-build.md`.
 
+Invariants 28–32 come from the first stretch the system ran with nobody
+watching — fourteen hours and forty minutes. Their primary source is
+`retros/2026-08-19-fourteen-hours-unattended.md`. Invariant 32 is
+**operator-reported**, with the same caveat as 19 and 20.
+
+**Where an earlier entry has been corrected by later evidence, it is corrected
+in place rather than left standing beside its replacement.** A rules document
+that accumulates superseded claims is worse than one that is merely behind,
+because a reader cannot tell which half is live. Entries 11, 17, 18 and 25 all
+carry a later incident that changed what they say.
+
 ---
 
 ## 1. The loop never merges
@@ -248,7 +259,19 @@ in reality.
 was dead code on the real path. Run 3 found two partials. The verdict never
 became "safe" inside the window this document covers.
 
-> Source: ledger (SMOKE RUN 1/2, FINAL); `smoke-test-report.md` runs 1–3.
+**The standard this hardened into: deliberate fault injection against real
+scratch repositories.** Before the long unattended run, the campaign loop was
+broken on purpose in a throwaway git repository — real `loop/*` branches, real
+member logs in the exact directory the fleet writes them to, real merges, real
+preflights — and the real `run_campaign` / `merge_wave` / `run_fleet` driven
+through it. It found seven bugs, each of which would have cost an unattended
+night, and the report says the thing worth quoting: *a mock-only test would
+have passed against every one of them, which is how they reached production*.
+See invariant 30 for the sharpest instance.
+
+> Source: ledger (SMOKE RUN 1/2, FINAL); `smoke-test-report.md` runs 1–3;
+> `fault-injection-report.md`;
+> `retros/2026-08-19-fourteen-hours-unattended.md` §8.
 
 ---
 
@@ -331,7 +354,24 @@ The re-review confirmed the fix does not weaken a mid-wave stop: the
 check-and-clear sits strictly between waves, disjoint from `run_fleet`'s own
 entry-clear and its live abort check.
 
-> Source: ledger (sentinel fix, finding 1); `setpoint/campaign/runner.py`.
+**The same sentinel then failed a second way, in a different layer.** Fault
+injection found that a rate-limited wave sleeps fifteen minutes and re-runs
+itself — and `run_fleet` clears the sentinel on entry, so a stop pressed during
+that window was deleted by the retry, and the between-waves check never saw it.
+The documented kill switch did nothing, fifteen minutes after you pressed it,
+on exactly the wave you most wanted to stop. The retry now checks the sentinel
+*before* the sleep and falls through, so the loop stops at the top of the next
+iteration.
+
+Two independent bugs, one sentinel, both of the form "a layer that clears
+shared state on entry destroyed a signal a different layer was waiting for".
+The general rule is narrower than the entry title suggests: **shared mutable
+state read by two layers needs one owner for every operation on it, not just
+for the clear.**
+
+> Source: ledger (sentinel fix, finding 1);
+> `retros/2026-08-19-fourteen-hours-unattended.md` §8 item 2;
+> `setpoint/campaign/runner.py`, `setpoint/campaign/backoff.py`.
 
 ---
 
@@ -447,6 +487,10 @@ the reviewer named in its room context and explicitly not to broadcast.
 **Rule.** `no_progress_after` matters more than `max_iters`. Detect the
 repetition, do not wait out the budget.
 
+> **Extended by invariant 31.** Both of these bound a member that *repeats* or
+> *crashes*. Neither bounds one that **hangs**, and for a long time nothing
+> did.
+
 **Incident.** Four members once burned all six iterations against
 byte-identical gate feedback. Raising the cap would have doubled the waste.
 Stopping when nothing changes surfaces a broken gate at iteration 3 instead of
@@ -481,8 +525,24 @@ HTTP status: it scans only the log's *tail*, because one incidental
 `RATE_LIMIT_ERROR` printed in a diff earlier in a session made that member read
 as rate-limited on every subsequent check, permanently.
 
-> Source: `retros/2026-08-13-first-fleets.md`, item 11; `setpoint/fleet.py`;
-> `setpoint/campaign/backoff.py`; ledger (Task 4 rulings).
+**Scanning the tail was necessary and it was not sufficient**, and the
+correction is the more interesting half. The detector was handed *every*
+member's log, and `log.md` records each iteration's own summary and its gate
+output — so a member that passed, was reviewed, approved and merged, and whose
+last iteration read *"added rate limit handling to the API client so a 429
+response retries with exponential backoff"*, matched the detector's patterns in
+its own success. The wave slept fifteen minutes and re-ran itself with
+`fresh=True`, force-resetting delivery branches that had already landed. Every
+wave that touched HTTP, retry or API-client code paid it.
+
+The fix is a statement about causality rather than about text: **a cap is what
+*ends* a run, so only the members a wave failed to get a mergeable outcome from
+can have hit one.** Only their logs are read. Narrowing the population you
+measure is usually a better instrument than sharpening the pattern you match.
+
+> Source: `retros/2026-08-13-first-fleets.md`, item 11;
+> `retros/2026-08-19-fourteen-hours-unattended.md` §8 item 1;
+> `setpoint/fleet.py`; `setpoint/campaign/backoff.py`; ledger (Task 4 rulings).
 
 ---
 
@@ -715,6 +775,21 @@ already been paid — one full member run per violation, minimum.
   behaving exactly as designed. It is being asked to do a job the plan should
   have made unnecessary.
 
+**A third half surfaced later, and it is the one worth the most.** A wave
+rejected **five finished members** with one reason each: a merge conflict in a
+359-line migration registry that every member appends a row to and **no task
+declared**. The plan-time check compares *declarations*, so a file nobody
+claims is invisible to it. Declaration-based enforcement is only as good as the
+declarations, and the paths most likely to collide are exactly the ones no
+individual task thinks of as its own.
+
+The fix measures instead of asking: `setpoint/campaign/contested.py` reads the
+campaign's own delivery branches for paths two or more members modify, and the
+planner **assigns** each unclaimed one to a single owning task — into that
+task's `FILES YOU OWN` block and into every other member's `FILES YOU MUST NOT
+EDIT` block. Frozen paths are excluded, since naming one as a file to own would
+be advice to break a different rule.
+
 **Enforced, partially.** `setpoint/decompose.py` asks every task for the files
 it will create or modify and `_validate` rejects a plan claiming a path twice —
 normalized, casefolded (macOS is case-insensitive), catching containment as
@@ -722,11 +797,22 @@ well as equality — with the barrel case given its correct answer: one task own
 that file and writes all of its lines up front. Once waves widened to twelve
 tasks, a plan where *some* tasks declare files and others stay silent is
 rejected too, because an undeclared task is an unbounded claim that cannot be
-checked against anybody. **The frozen-path half remains open.**
+checked against anybody. Contested paths are measured and assigned.
+**The frozen-path half remains open**, verified at the pin: `decompose()` takes
+a `contested` argument and takes no `frozen_paths`.
+
+**The option that was rejected here is part of the record.** *Rebase and retry*
+— rebase a conflicted delivery branch onto the current trunk and merge again —
+was proposed and measured: `git rebase` replays through the same three-way
+merge as `git merge`, conflicts identically on an append-at-EOF registry, and
+would have rescued **none** of the five members. Against no measured benefit it
+rewrites `loop/<member>`, the branch every conflict repair epic tells an
+operator the work is safe on. Prevention was kept instead.
 
 > Source: `retros/2026-08-18-first-autonomous-build.md`, items 5 and 9;
+> `retros/2026-08-19-fourteen-hours-unattended.md` §3;
 > `run-to-completion-report.md`, `wider-waves-report.md`;
-> `setpoint/decompose.py`.
+> `setpoint/decompose.py`, `setpoint/campaign/contested.py`.
 
 ---
 
@@ -808,6 +894,211 @@ decidably false.
 
 ---
 
+## 28. Validate with the gate you judge by
+
+**Rule.** The gate that admits work must be the same gate the work was judged
+by. If it is cheaper, it is a proxy, and the difference between the two
+commands is the exact size of the hole.
+
+**Corollary, and it is the reason the rule is affordable at all: batch the
+validation.** The proxy is almost always chosen for per-item cost. Stop paying
+per item — validate the whole batch with the real gate once, and pay per item
+only on the rare failure — and the real gate becomes cheaper than the proxy it
+replaces.
+
+**Incident.** Campaign members pass or fail on the repository's own `checks`.
+The merge guard validated each branch with `typecheck` alone — `tsc --noEmit`
+against a `checks` of `tsc --noEmit && vitest run`, 4,295 tests. **A branch that
+compiled and broke tests therefore landed on the trunk.**
+
+The cascade is what makes this expensive rather than merely wrong. The wave ran
+`checks` afterwards, found the trunk red, and filed one `repair-integration`
+epic — which then competed for a slot among twelve, while every member of every
+later wave was cut from that red trunk. A member cut from a red trunk **cannot**
+pass the repository-wide gate whatever it builds; that is exactly what
+`completed-capped` names. So those waves could only cap and merge, adding more
+work to a trunk nobody had satisfied. One wave capped seven of the eight members
+it merged. **Six waves ran that way**, and the repair that would have fixed it
+sat in four of their batches before it landed.
+
+**Enforced.** `setpoint/campaign/merge.py`'s `_batch_gate`: merge what the
+per-branch guards accept, run `checks` **once** on the merged trunk, and stop
+there if it is green. On red, reset to the commit the wave started at, **measure
+`checks` there first** — a red the wave inherited evicts nobody, which is the
+clause that stops this from throwing away a whole wave over somebody else's
+failure — then replay branch by branch and evict each one that turns `checks`
+red. One pass, not a bisection: bisection assumes a single offender, and two
+members breaking one gate is the case this exists for.
+
+A second guard stops it persisting: while a red-trunk repair epic is open **and**
+`checks` measures red on the trunk at that moment, the wave narrows to the
+repairs that fix it. Measured, never remembered.
+
+**The general form.** Every "we validate with the fast one and run the slow one
+later" is this bug waiting for a system big enough to make "later" mean "after
+eleven more things depended on it".
+
+> Source: `retros/2026-08-19-fourteen-hours-unattended.md` §2;
+> `wasted-waves-report.md`; `setpoint/campaign/merge.py`,
+> `setpoint/campaign/runner.py`.
+
+---
+
+## 29. Never edit an editable install while a long-running process imports from it
+
+**Rule.** A process that imports live code from a working tree owns that tree
+for its lifetime. Do not launch, and do not relaunch, while it is being edited.
+Land the edit, or wait.
+
+**Incident.** A campaign was relaunched at 18:38 while an agent was mid-edit
+across two files, adding a wall-clock bound. `cycle.py` had been saved with a
+new import; `budget.py` had not yet been saved with the name it imports. The
+run log is sixteen identical stack traces:
+
+```
+File "setpoint/cycle.py", line 7, in <module>
+  from setpoint.budget import OUT_OF_TIME, Budget, Usage
+ImportError: cannot import name 'OUT_OF_TIME' from 'setpoint.budget'
+```
+
+setpoint is installed editable, so the running campaign imports from the
+working tree, and every member spawns a fresh interpreter that reads whatever
+is on disk at that instant. Every member of two waves died on the partial
+import, both waves merged nothing, and the campaign stopped on `no progress for
+2 consecutive waves`. **Two waves lost to a fifteen-minute window between two
+file saves.**
+
+**Enforced.** Nothing mechanical, and that is the point. Instructing the editing
+agent to "be careful" does not help: a multi-file edit is not atomic across a
+process boundary, and no amount of care makes it so. The enforcement is the
+sequencing — the launch is what waits, not the edit.
+
+**The general form.** Any development convenience that makes a running process
+read the source you are changing (an editable install, a watch-mode rebuild, a
+hot reloader, a bind-mounted volume) converts an ordinary edit into a
+distributed transaction with no coordinator.
+
+> Source: `retros/2026-08-19-fourteen-hours-unattended.md` §10; the campaign's
+> own `run-*.log` for that launch.
+
+---
+
+## 30. An absence is only evidence if the method could have produced a presence
+
+**Rule.** Before reporting that something did not happen, is not used, or does
+not exist, prove the instrument you used could have detected it. An empty
+result from a method that cannot succeed is not a negative result. It is no
+result.
+
+**Incident, four of them, because the pattern is what matters:**
+
+- **An engine that had never once run, with a green test.** `_kimi_argv` passed
+  `--auto` alongside `-p`. The CLI refuses that pair — *"Cannot combine
+  --prompt with --auto"* — so every invocation exited on an argument error
+  before it read the prompt. The test asserted `"--auto" in argv` and stayed
+  green for as long as it existed. **It proved setpoint built the string
+  setpoint intended, which is a different claim from the receiving program
+  accepting it.** kimi was carried as a supported engine on that basis.
+- **A module believed able to close epics that structurally cannot.**
+  `provenance.py` was reported as the thing that should have closed five
+  stranded epics. It is reached only on one code path those epics never took,
+  and everything in it *narrows a set that holds epics open* — its own docstring
+  says so. The belief survived because "I checked it" was reported without
+  checking whether it is ever called on that path.
+- **A contradiction that was not one.** A status file listed one member as
+  `(capped: …)` under `merged:` and another as `(completed-capped …)` under
+  *verified but not merged*, four lines apart, and this was reported as a
+  contradiction in the code. It was two different things sharing one word — a
+  fleet status the mergeable filter subtracts, and a delivery-record flag that
+  merges like any other. Both facts were right and both were already documented.
+  The reporting misled and was what got fixed.
+- **Two "it merges fine by hand" experiments**, invariant 24, both false
+  negatives for two different exemptions in the guard under test.
+
+**Enforced.** Nothing mechanical; this one is procedural, and it is the reason
+[invariant 8](#8-unit-tests-through-injected-seams-cannot-see-integration-failure)
+hardened into fault injection against real repositories. The forms it takes in
+practice are worth naming so they can be recognised: an empty grep for a symbol
+that is spelled differently; a `pgrep` pattern that silently matches nothing; a
+snapshot read as current when it is hours stale; a mock that accepts every
+argument the real receiver would reject.
+
+**The general form, and why it belongs in a document about autonomy.** An agent
+reporting to a sleeping operator is believed. "X is not used anywhere" and "no
+process is running" are the two sentences most likely to end an investigation,
+and both are produced by commands that fail silently. **The cheapest possible
+control is to run the method against a case you know is positive**, once,
+before trusting its zero.
+
+> Source: `retros/2026-08-19-fourteen-hours-unattended.md` §9;
+> `wasted-waves-report.md`; `aa88623` and its replacement test.
+
+---
+
+## 31. Bound the failure you actually have
+
+**Rule.** An iteration cap bounds repetition. A no-progress rule bounds
+repetition that looks like work. Neither bounds a **hang**, and a hang needs a
+clock.
+
+**Incident.** `decompose._member_spec` wrote `stop: {max_iters: 8,
+no_progress_after: 3}` and **no `budget:` block at all**, so
+`Budget(wall_clock_secs=None)` and the executor fell back to its own
+1800-second per-turn timeout. Eight iterations at that ceiling is **5.3 hours**,
+and every in-loop review round re-entered the loop with a fresh iteration cap,
+which multiplied it again — worst case around sixteen hours for one member. A
+wave's wall clock is its slowest member, so a single hung engine subprocess
+could own most of a night. The comment claiming "two rounds cost at most two
+extra member iterations" was simply false: `Cycle.run` restarts its iteration
+range on every re-entry.
+
+The mechanism to fix it already existed, complete and unused. `run_loop` built
+exactly one `Budget` from `spec.stop.wall_clock_secs`; `Cycle` already shrank
+the executor's per-call timeout to `budget.remaining_secs()`. **Nothing ever put
+a number in the spec.**
+
+**Enforced.** Planned members carry `stop.wall_clock_secs`, defaulting to 5400.
+The bound spans the member's entire life across all review rounds, because
+`Budget._start` is set at construction and never reset and the findings loop
+re-enters the *same* `Cycle` holding the *same* `Budget` — asserted by a test
+driving a real executor against a real `sleep 600` subprocess with a 6-second
+bound and two rounds, because a fake executor that returns instantly proves
+nothing about a bound whose whole job is to interrupt something that does not.
+
+A member the clock stops ends **`out_of_time`**, split off from
+`budget_exhausted`. They were one status and they are not one event: a spend cap
+is a cost decision an operator made; a wall clock running out is, in every case
+observed, a subprocess that hung. Its epic stays open and no branch of its is
+removed. The docstring that lied was corrected rather than the code, because the
+time bound is now the thing that really holds a member.
+
+> Source: `retros/2026-08-19-fourteen-hours-unattended.md` §6;
+> `autonomy-gaps-report.md`; `setpoint/decompose.py`, `setpoint/budget.py`.
+
+---
+
+## 32. A machine-wide resource is a budget one process can spend
+
+> **Operator-reported.** This incident happened outside either repository and
+> left no artifact in this corpus. Same caveat as invariants 19 and 20.
+
+**Rule.** When something unrelated breaks during a fan-out, suspect a shared
+system budget before suspecting the thing that broke.
+
+**Incident.** One daemon consumed 91% of the machine's file table. The visible
+casualty was an unrelated HTTP server, and that is where the diagnostic effort
+went.
+
+**The family it belongs to.** File descriptors, ports, inotify watches, process
+slots and PID space are all machine-wide and none of them appear in any single
+process's own reporting. A run that fans out to twelve worktrees with twelve
+engine subprocesses is exactly the shape that exhausts one, and the symptom
+surfaces in whatever else on the machine asks next. It is invariant 21 at the
+level of the operating system: **the failure report you get is written by the
+victim, not by the cause.**
+
+---
+
 ## The shape they share
 
 Read together, most of these are one failure wearing different clothes: **a
@@ -823,6 +1114,25 @@ stacked on top of it, "18 of 93 epics complete" over two placeholder files.
 Invariants 21 to 24 are the same failure again with the diagnosis included:
 the record said what the tool *meant* rather than what it *said*, so the wrong
 report could not be corrected by reading it, only by rebuilding the record.
+
+**Invariant 30 is that family taken one level further, and it is the most
+transferable rule here.** The others are about a report that says the wrong
+thing. That one is about a report that says *nothing* — an empty grep, a
+pattern that silently matched none, a mock that would have accepted anything, a
+module that was never on the code path — and about the fact that a reader
+cannot tell "I looked and it is not there" from "I ran something that could not
+have found it". A wrong positive gets contradicted eventually. An unverified
+negative closes the investigation.
+
+**Four of the confident diagnoses in this corpus were wrong**, and it is worth
+listing them together rather than only in their own entries, because a document
+that records only the failures it eventually understood reads as more
+competent than the work was. Zero-close waves were blamed on capped members and
+had nothing to do with capping. `provenance.py` was believed able to close
+epics it structurally cannot. A reported `capped` contradiction was two things
+sharing a word. An engine was carried as supported, with a green test, having
+never once executed. Each was corrected by evidence, and in every case the
+evidence was already sitting in a file nobody had read against the claim.
 
 Autonomy multiplies the cost of a wrong report, because the report is the only
 thing left. Every invariant above is, in the end, a rule about keeping the

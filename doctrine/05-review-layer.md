@@ -20,6 +20,10 @@ brainstorm  ->  spec  ->  plan  ->  per-task implement  ->  per-task review
                               whole-branch review  <----+
                                         |
                                   live smoke run
+                                        |
+                            a real target, real conditions
+                                        |
+                              a long run, nobody watching
 ```
 
 Each arrow is a context boundary. The implementer never grades itself; the
@@ -169,6 +173,39 @@ the chapter's own argument predicts it: **each stage's blind spot is the shape
 of the harness that makes it cheap.** See
 `retros/2026-08-18-first-autonomous-build.md`.
 
+### And then fourteen hours unattended saw what a supervised run could not
+
+The nine product runs had a person restarting the campaign roughly every 45
+minutes. The next stretch ran **14 hours 40 minutes with nobody watching**, and
+the defect it exposed is one no shorter run can produce: the campaign closed
+epics in the sequence `12, 12, 0, 0, 12, 0, 0, 12, 0, 0`. Every one of those
+waves merged real work and left a locally reasonable report. **The failure only
+exists in the column**, and no single wave's output contains it.
+
+That is a seventh stage, and it is a different kind from the six above it. The
+first six each look at a *thing* — a plan, a task, a branch, a binary, a real
+environment. This one looks at a **sequence**, and the only harness that
+produces a sequence long enough to read is time with nobody in it.
+
+Two further properties of this stage are worth stating because they are not
+obvious:
+
+- **It found a defect in the diagnosis, not only in the system.** The first
+  confident explanation of the stutter blamed capped members and was wrong;
+  capping does not correlate with it at all. The correction came out of the
+  campaign's own recorded numbers, which is only possible because an earlier
+  stage's lesson — record what the tool said — had already been applied.
+- **It graded the review layer itself, for the first time, with a number.**
+  Cross-engine review used to end at a verdict; the member's worktree was gone
+  and a CHANGES verdict became a repair epic for the next wave. Moving the
+  review inside the member's own loop, bounded at two rounds, produced **47
+  members converging against 6 merging with unresolved findings** across ten
+  waves, where the baseline was 8 of 9 merges carrying findings forward. Review
+  that the reviewed party can *answer* is a materially different mechanism from
+  review that only records.
+
+See `retros/2026-08-19-fourteen-hours-unattended.md`.
+
 ## What this argues
 
 **1. The generation layer cannot review itself, and self-review does not
@@ -197,6 +234,19 @@ in an hour, on a defect the harness was structurally unable to reproduce. Run
 the real binary *in the conditions it will actually meet* — someone's hooks,
 someone's paths, someone's scale.
 
+**4c. A supervised run has a fourth limit, and it is duration.** Some defects
+are properties of a *sequence* of runs rather than of any run. A person
+restarting the system every 45 minutes cannot see them, because each restart
+resets the sequence and each individual wave reads as fine. The only instrument
+is uninterrupted time.
+
+**4d. Review the reviewed party can answer beats review that only records.**
+Measured: 47 members converged on their reviewer's findings inside their own
+loops, against a baseline where 8 of 9 merges carried findings forward into a
+repair epic and a fresh engine with no memory of the code. The cost of a
+finding is not the finding; it is the distance between the reviewer's words and
+the context that wrote the code.
+
 **5. Every layer has a false-negative rate, including this one.** Fixes
 introduced defects. Re-reviews of re-reviews found more. Three smoke runs did
 not converge to safe. The layer's value is not that it terminates — it is that
@@ -207,6 +257,15 @@ each stage's blind spot is covered by a stage that does not share it.
 A peer built a 600-commit repository with no human oversight beyond initial
 planning. This branch is 18 commits with the oversight described above, and it
 was still not safe to point at a real project after three live smoke runs.
+
+The system it produced has since put **206 commits on a green trunk in 14 hours
+40 minutes with nobody watching**, which is a comparable-looking number and is
+offered here specifically to argue that the number is not the interesting part.
+Over that same run the campaign closed 48 epics and opened 16, spent six waves
+building onto a trunk whose own gate was red, and produced a stutter that its
+operator's first confident reading got wrong. **A commit count is a measure of
+the generation layer.** The thing worth trading is the column of numbers that
+shows what the generation layer did to the backlog.
 
 Those two facts are not in contradiction, and the interesting question is not
 which number is bigger. It is: **what would have had to be true for the

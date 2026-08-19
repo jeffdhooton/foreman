@@ -41,6 +41,13 @@ planning client is a no-op for them.
 tool-calling loop (the DeepSeek path) or by shelling out to `claude -p` /
 `codex exec` and letting that agent own the stage.
 
+> A supported engine is one that has been observed to execute, not one whose
+> argv-building test is green. `kimi` was listed here for months while every
+> invocation exited on an argument error before it read the prompt, because the
+> test asserted the flag setpoint intended to pass rather than that the CLI
+> accepts it. See
+> [invariant 30](invariants.md#30-an-absence-is-only-evidence-if-the-method-could-have-produced-a-presence).
+
 **VERIFY** runs the gate. Two gate types:
 
 - **command** — a shell command, exit code decides. The trusted half.
@@ -76,15 +83,25 @@ the system.
 
 ## Stop conditions
 
-- `stop.max_iters` (default 8)
-- `stop.no_progress_after` — **the one that matters.** Four members once burned
-  all six iterations against byte-identical gate feedback. Raising the cap
-  would have doubled the waste; stopping when nothing changes surfaces a broken
-  gate at iteration 3.
-- `stop.wall_clock_secs` — for agent engines this and the iteration count are
-  the real governors, because tokens are billed through the CLI's own
-  subscription and are not visible to setpoint's budget accounting at all.
+- `stop.max_iters` (default 8) — bounds a member that **repeats**. Note that
+  each in-loop review round re-enters the cycle with a fresh count; it is a cap
+  per entry, not per member.
+- `stop.no_progress_after` — **the one that matters for a broken gate.** Four
+  members once burned all six iterations against byte-identical gate feedback.
+  Raising the cap would have doubled the waste; stopping when nothing changes
+  surfaces a broken gate at iteration 3.
+- `stop.wall_clock_secs` — **the only one that bounds a hang**, and for a long
+  time nothing set it. Campaign members were planned with no `budget:` block at
+  all, so the executor fell back to its own 1800-second per-turn timeout and a
+  wedged subprocess could run for hours. It defaults to 5400 for a planned
+  member now, and it spans the member's whole life including every review
+  round. A member the clock stops ends `out_of_time`, deliberately not the same
+  status as a spend cap. See
+  [invariant 31](invariants.md#31-bound-the-failure-you-actually-have).
 - `budget.max_usd` / `max_tokens` — meaningful only on the API-metered engine.
+  For the CLI engines, tokens bill through the vendor's own subscription and
+  are not visible to setpoint's accounting at all, which is why the wall clock
+  and the iteration count carry the whole load there.
 
 ## Isolation and delivery
 

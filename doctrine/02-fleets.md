@@ -17,9 +17,17 @@ setpoint fleet plan idea.md --repo <ABSOLUTE path> --engines claude,codex
 setpoint fleet run <bundle>/fleet.yaml
   -> create a scry room, post every task to its board
   -> run members concurrently in linked worktrees
-  -> cross-engine review per member
+  -> deliver the branch, then cross-engine review INSIDE the member's own
+     loop, while its worktree still exists: CHANGES goes back to the member
+     that wrote the code, bounded at 2 rounds
   -> deliver PR-only; report.md carries the full room transcript
 ```
+
+**The review moved inside the loop**, and the ordering above is load-bearing:
+the reviewer needs the delivered branch to diff, which only exists after
+`deliver()`, and the member needs its worktree to fix anything, which the
+`finally` removes on the way out. That window is the only place both are alive.
+See [03-campaigns.md](03-campaigns.md#the-reviewer-is-answered-inside-the-members-own-loop).
 
 ## Planning is a survey, not a transcription
 
@@ -103,13 +111,32 @@ it must never become a second, private channel.
 |---|---|---|
 | `passed` | loop | the gate went green |
 | `completed-capped` | loop | scoped gate green, repo-wide gate red |
+| `out_of_time` | loop | the member's wall clock ran out — in every observed case, a hung engine subprocess |
+| `budget_exhausted` | loop | a spend cap an operator chose. **Not** the same event as the one above, which is why they were split |
 | `gate-passed` | fleet | gate green, review **not** resolved |
+| `changes-requested` | fleet | gate green, reviewer asked for changes and the in-loop rounds did not settle it |
 | `review-approved` | fleet | gate green and review resolved — the real success |
 | `unreviewed` | fleet | single-engine fleet, cross-review impossible by construction |
+| `did-not-start` | fleet | no worktree was ever created, so no branch, no run state, no report |
 
 Only `review-approved` (and, with a caveat, `unreviewed`) counts as a
 fleet-level success. `unreviewed` is always listed under "Needs a human", so it
 is never silently accepted.
+
+**`did-not-start` exists because a member that never ran used to be reported
+with the same word as one that ran for an hour and crashed** — `error`, one
+line, with a pointer to a run log that did not exist because nothing had
+written one. An epic nobody attempted was indistinguishable from an epic that
+ran and failed. Its line now claims only what git and the file system agree
+with.
+
+**The statuses the merge step never sees are the expensive ones.** A campaign
+marks a wave's epics done only when every member is accounted for. `gate-passed`
+and `out_of_time` are outside the mergeable set, so a single member holding one
+of them used to hold its whole wave's epics open — eleven finished epics lost to
+one member, four times in nine waves. See
+[03-campaigns.md](03-campaigns.md#the-zero-close-waves-were-not-about-capping),
+which is also where the wrong diagnosis of that pattern is recorded.
 
 **In room mode the fleet remaps loop statuses before anything downstream sees
 them.** A `completed-capped` member is presented as `review-approved`. Any
@@ -138,6 +165,18 @@ any system built this way.
   file.
 - **Port collisions between worktrees**, which produced a measurement of the
   wrong tree that the agent itself later retracted.
+- **A lost race for a worktree.** Twelve members create twelve worktrees
+  against one git directory in the same second. One lost, exited 128, and left
+  an epic unbuilt — and the entire account of it was one line, because git ran
+  with `capture_output=True, check=True` and `CalledProcessError` carries no
+  stderr. `git worktree add` exits 128 for at least four unrelated reasons, so
+  the exit status classified nothing and the one signal that would have was
+  discarded into a pipe. Creation is serialized behind a cross-process `flock`
+  now, and git's own words are always kept.
+- **A member with no time bound.** Iteration caps bound a member that repeats
+  or crashes; nothing bounded one that hangs, and a wave's wall clock is its
+  slowest member. See
+  [invariant 31](invariants.md#31-bound-the-failure-you-actually-have).
 
 The full accounts are in [`retros/`](../retros/). They are worth reading in
 full before running an unattended fleet, and they are the artifact this

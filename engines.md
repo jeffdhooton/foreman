@@ -3,7 +3,7 @@
 praxis contains no engine code. It points at two public repositories and
 explains how they compose. Read the doctrine here; run the engines there.
 
-Commits below were read from the working copies on 2026-08-18 and are recorded
+Commits below were read from the working copies on 2026-08-19 and are recorded
 per-file in [`MANIFEST.json`](MANIFEST.json), which `scripts/sync.py` refreshes.
 The manifest is authoritative; this page is prose about it.
 
@@ -13,7 +13,7 @@ The manifest is authoritative; this page is prose about it.
 
 | | |
 |---|---|
-| Pinned at | `a395770` |
+| Pinned at | `b6e9de3` |
 | Branch read | `main` |
 | Public trunk | `main` |
 
@@ -21,9 +21,19 @@ A closed-loop engine: given a spec file it runs
 DISCOVER → PLAN → EXECUTE → VERIFY → ITERATE until the work passes a real,
 deterministic gate or hits an iteration, budget or wall-clock limit. Its
 default executor drives a cheap frontier-class model through its own
-tool-calling loop; alternatively it shells out to the `claude`, `codex` or
-`kimi` CLI and lets that agent own the EXECUTE stage. Either way the gate — not
-the model's self-assessment — decides when the work is done.
+tool-calling loop; alternatively it shells out to the `claude` or `codex` CLI
+and lets that agent own the EXECUTE stage. Either way the gate — not the
+model's self-assessment — decides when the work is done.
+
+> **`kimi` is listed in the engine table and has not been observed to execute.**
+> Its argv carried a flag the CLI refuses alongside prompt mode, so every
+> invocation exited on an argument error before reading the prompt — for as
+> long as the engine had been "supported", behind a test that asserted the flag
+> was present. The flag is gone (`aa88623`); whether kimi's prompt mode may use
+> tools at all is still unverified, and that is what decides whether it can be
+> a fleet member or only a reviewer. Treat the two-engine configuration as the
+> one with evidence behind it. See
+> [invariant 30](doctrine/invariants.md#30-an-absence-is-only-evidence-if-the-method-could-have-produced-a-presence).
 
 Layers, in the order the doctrine chapters cover them:
 
@@ -35,9 +45,13 @@ Layers, in the order the doctrine chapters cover them:
 | Supervisor | `setpoint fleet supervise` | [03](doctrine/03-campaigns.md) | shipped, **unproven** |
 
 **The campaign layer merged to `main` on 2026-08-17** after six live smoke
-runs, and was then run nine times against a real product build. Chapter 03
-covers both. The supervisor is shipped code that has never been exercised by a
-live failure; chapter 03 says so where it is described.
+runs, was then run nine times against a real product build with a person
+restarting it every 45 minutes, and on 2026-08-18/19 ran **14 hours 40 minutes
+unattended** over ten waves. Chapter 03 covers all three, newest last. The
+supervisor is shipped code that has never been exercised by a live failure;
+chapter 03 says so where it is described, and the unattended run did not change
+that — the campaign never stopped for a reason the classifier exists to tell
+apart.
 
 Worth reading in the engine repo:
 
@@ -78,7 +92,9 @@ Worth reading in the engine repo:
 
 The connective tissue, which is what praxis is:
 
-- the operating skills (`skills/`), which live in a private dotfiles repository
+- the operating skills, which live in a private dotfiles repository — seven of
+  them are allowlisted and copied into [`skills/`](skills/) here, and that
+  copy is the only public form they have
 - the invariants (`doctrine/invariants.md`), which live in incident memory and
   scattered code comments
 - the argument for the review layer (`doctrine/05-review-layer.md`), which
